@@ -1,0 +1,21 @@
+# Build:
+#   podman build -t rio-stac -f Dockerfile.rio-stac .
+#
+# Run:
+#   podman run --rm -v /scratch/opendata/sharedgeo-open-data:/data:ro rio-stac:latest /venv/bin/rio stac /data/elevation/dem/mn/2011_LSR_DSM.tif
+#
+#   cd sharedgeo-open-data
+#   for i in $(find -type f -name *.tif) ; do
+#     mkdir -p stac/$(dirname $i)
+#     podman run --rm -v /scratch/opendata/sharedgeo-open-data:/data:ro \
+#       rio-stac:latest /venv/bin/rio stac \
+#       --asset-href="$i" \
+#       /data/$i | jq > stac/${i%%.tif}.json
+#   done
+
+FROM docker.io/library/debian:12
+
+RUN apt-get update && apt-get upgrade -y
+RUN apt-get install -y python3-pip python3-venv && apt-get clean
+RUN python3 -m venv /venv
+RUN . /venv/bin/activate && pip3 install  rio-stac  stactools requests
